@@ -1,0 +1,5 @@
+/* Pace Index, the Hevy reader: the dashboard without the app's Train and Fuel doors (tools/reader_build.js) */
+#sxTrain,#sxFuel,[data-fuel],[data-dim-add],[data-phnote]{display:none!important}
+.sx-navin{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html:not(.pi-ph-on) .pi-ph,html.pi-ph-on .pi-np{display:none!important}
+[data-phplan]{display:none!important}   /* the app compares your plan with the measured phase; the reader has no plan */

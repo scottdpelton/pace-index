@@ -1,0 +1,123 @@
+/* Pace Index, the Hevy reader (Dec 17). Loaded first in the app's shell, only in the reader build (tools/reader_build.js sets window.SP_READER).
+   The shell's own scoring and Progress screens run unchanged. This file is everything the reader does differently:
+   a phone with nothing on it goes to the first page; Hevy's sign-in returns here; the first pull runs and goes straight to scoring;
+   the only menu is Hevy (sync, disconnect, clear). There is no logger, no food log, no import and no sign-in in this build, and nothing links to one. */
+/* Hevy's logo (mark and wordmark), white on whatever it sits on; on the Connect buttons only (Dec 21). Hevy developer terms s.11: marks beyond naming Hevy need Hevy's written approval */
+window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="Hevy"><path fill="currentColor" d="M74 231C54 226 25 217 22 216C16 213 9 206 6 199L2 192L2 123C2 76 2 50 3 46C5 34 11 25 21 20C23 19 37 15 51 10C76 3 79 3 86 3C99 4 108 10 114 22L118 28L118 50C118 65 118 74 117 77C114 86 104 94 97 91C95 90 94 89 93 89C93 88 92 75 92 60C92 33 92 33 89 31C88 30 85 29 84 29C82 29 70 32 57 36C39 41 32 44 31 45C29 47 29 52 29 118L29 189L31 191C33 192 45 196 59 200C93 210 92 211 92 179C92 156 93 152 98 142C104 130 112 124 142 107C156 98 170 90 172 89C174 87 176 83 178 80C180 75 180 74 181 51C182 30 182 27 184 23C186 17 192 11 198 7C208 1 216 1 239 8C278 19 278 20 285 26C289 29 292 33 293 36L296 42L296 118L296 194L293 200C289 206 284 212 278 215C273 218 224 232 217 233C208 234 194 228 189 221C187 219 185 216 184 213C182 209 182 208 181 185C181 170 181 160 182 158C184 152 194 143 199 143C200 143 202 144 204 145L206 148L207 176C208 202 208 203 210 205C211 205 212 206 214 207C215 207 227 204 241 200C260 194 267 192 268 190C270 188 270 183 270 118L270 48L268 46C266 43 261 42 242 36C228 32 216 29 214 29C212 29 211 30 209 32C207 34 207 36 207 54C207 76 205 85 200 95C193 106 186 111 157 128C118 151 118 150 118 182C118 203 117 210 113 217C105 229 88 235 74 231ZM358 118L358 64L372 64L386 64L387 84L387 104L403 104L419 104L419 84L419 64L433 64L447 64L447 118L447 172L433 172L419 172L419 150L419 129L403 129L387 129L387 150L386 172L372 172L358 172L358 118ZM498 118L498 64L532 64L567 64L567 76L567 88L547 88L526 88L526 96L526 104L544 105L561 106L561 117L561 128L544 129L526 129L526 138L526 148L548 148L569 148L569 160L569 172L534 172L498 172L498 118ZM620 119C611 90 604 65 604 65C604 64 611 64 619 64L634 64L634 67C635 69 638 80 641 93C644 105 647 121 649 129C652 144 653 146 653 145C654 145 658 127 663 105C668 83 672 65 673 65C673 64 701 64 701 65C701 66 692 97 675 155L670 172L653 172L635 172L620 119ZM758 153L758 134L742 100C733 80 726 64 726 64C726 64 733 64 741 64L756 64L764 88C769 101 773 110 773 110C774 109 777 98 782 86L789 64L804 64C812 64 819 64 819 64C819 64 814 75 808 88C802 100 795 116 792 122L787 134L787 153L787 172L772 172L758 172L758 153Z"/></svg>';
+(function () {
+  var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
+  var back = /^#hevy-oauth/.test(location.hash || '');
+  if (!back && !ls('sp:hevyo') && !ls('thebuild:v1') && !ls('thebuild:cal')) { window.SPReader = { boot: function () {}, sheet: function () {} }; location.replace('start.html'); return; }   /* the rest of this page still runs until the browser leaves: it finds a reader that does nothing */
+  window.SPFood = { reader: 1 };   /* there is no food log here: the shell's reader of it finds nothing and never asks for food.js */
+  /* the dashboard's "open the logger" messages have nowhere to go here */
+  window.addEventListener('message', function (e) { if (e.data && /^(open-log|open-wi|add-mf|intro-done|intro-signin|set-goal)$/.test(e.data.thebuild || '')) e.stopImmediatePropagation(); }, true);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  var COPY = { 'Reading your log...': 'Reading your workouts...', 'Nothing logged in Pace Index yet.': 'No workouts found in Hevy yet.' };
+
+  /* ---- phases from Hevy body weight (Dec 19, owner: "Yes build phases"). Off unless the lifter turns it on (sp:bwok; Hevy developer terms §8).
+     The engine finds a phase from the trend of body weight (28-day slope, cut or surplus past 0.125% of body weight a week, 3-week minimum).
+     Here it only gets weigh-ins dense enough to trust: the latest unbroken stretch (no gap over 8 days) of 28 days or more, averaging 3 or more
+     weigh-ins a week, with the last one inside 10 days. Audit on one lifter's year of daily weigh-ins, thinned to 4, 3, 2 and 1 a week (6 random
+     schedules each): days filed in the same phase as daily weigh-ins 98.9%, 98.1%, 94.7% and 79.4%; at 1 a week a cut showed up 2 to 4 weeks late.
+     Anything less and the reader keeps its one starting weight: no phases, as before. docs/PACE_INDEX_README.md, "How reliable is it". */
+  var BWOK = 'sp:bwok', PH = 'sp:piph', B0 = 'sp:bw0';
+  function bwOn() { return ls(BWOK) === '1'; }
+  function dn(d) { return Math.round(Date.parse(d + 'T12:00:00Z') / 864e5); }
+  function stretch(w) {
+    w = (w || []).filter(function (x) { return x && /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[1] > 0; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }); if (!w.length) return null;
+    var t = new Date(), today = dn(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')), out = [w[w.length - 1]];
+    if (today - dn(out[0][0]) > 10) return null;
+    for (var i = w.length - 2; i >= 0; i--) { if (dn(out[0][0]) - dn(w[i][0]) > 8) break; out.unshift(w[i]); }
+    var span = dn(out[out.length - 1][0]) - dn(out[0][0]);
+    return span >= 28 && out.length >= 3 * span / 7 ? out : null;
+  }
+  /* the weigh-ins the engine gets: the trusted stretch, or the latest single weight (no phases) */
+  function mixW(wi) {
+    var s = bwOn() ? stretch(HevySync.bodyKept()) : null, w = (wi || []).slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }), own = null;
+    try { own = JSON.parse(ls(B0) || 'null'); } catch (e) {}
+    ls(PH, s ? '1' : null);
+    if (s) { if (!own && w.length) ls(B0, JSON.stringify(w[w.length - 1])); return s.map(function (x) { return [x[0], x[1]]; }); }
+    /* off: back to the weight the lifter entered, so no Hevy body weight stays behind (privacy page: turning phases off deletes them) */
+    return own ? [own] : w.length ? [w[w.length - 1]] : w;
+  }
+  function applyW() { try { if (typeof ST !== 'undefined' && ST && ST.wi) { var n = mixW(ST.wi), was = JSON.stringify(ST.wi); ST.wi = n; saveST(); return was !== JSON.stringify(n); } } catch (e) {} return false; }
+  function readBody() { if (!bwOn() || HevySync.key() !== 'oauth') return Promise.resolve(null); return HevySync.body().catch(function (e) { if (e && e.kind === 'scope') { ls(BWOK, null); HevySync.bodyForget(); toast('Hevy did not share body weight, so phases stay off. Workouts are unaffected.'); } return null; }); }
+  function prefill() { try { var w = HevySync.bodyKept(), b = $('bw'); if (!w.length || !b || b.value) return; var lb = w[w.length - 1][1]; b.value = (typeof S !== 'undefined' && S.unit === 'kg') ? (lb / 2.2046226).toFixed(1) : lb.toFixed(1); b.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+
+  function home() { location.replace('start.html'); }
+  /* everything this reader keeps is on this phone: Hevy's workouts, the starting point and the score. Disconnect clears all of it. */
+  function clearAll() {
+    try { HevySync.forget(); } catch (e) {}
+    var done = function () { try { Object.keys(localStorage).filter(function (k) { return /^(thebuild|sp:)/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} home(); };
+    try { BuildLocal.clear().then(done, done); } catch (e) { done(); }
+  }
+
+  /* first pull after Hevy says yes: the reading screen, then the app's own scoring of the sets now on this phone */
+  /* Hevy developer terms, clause 9: when the connection ends, what came through it goes, without waiting to be asked. Hevy answers "no longer connected"
+     when the lifter removes Pace Index under Apps and AI plugins in Hevy (the token is refused and cannot be renewed). A network failure is not that. */
+  function gone(e) { return !!(e && e.kind === 'key' && !HevySync.key()); }
+  function ended() { try { sessionStorage.setItem('pi:err', 'Hevy says Pace Index is no longer connected, so your workouts and numbers were cleared from this phone. They are still in Hevy. Connect again to bring them back.'); } catch (e) {} clearAll(); }
+  function first() {
+    show('s-read'); readReset(); var t = $('r2t'); if (t) t.textContent = 'Get your workouts from Hevy';
+    HevySync.sync({ force: true, progress: function (n) { if (t) t.textContent = 'Getting your workouts from Hevy (' + n + ')'; } }).then(function () { return BuildLocal.all(); }).then(function (rows) {
+      if (!(rows || []).length) return none('No workouts found in your Hevy account yet. Log a few in Hevy, then open this again.');
+      if (t) t.textContent = 'Read your Hevy workouts'; return readBody().then(function () { prefill(); applyW(); scoreLocal(); });
+    }, function (e) { none((e && e.message) || 'Hevy is not answering right now.'); });
+  }
+  function none(msg) { var x = $('r-err'); if (x) { x.hidden = false; x.textContent = msg; } var r = $('r-retry'); if (r) { r.hidden = false; r.textContent = 'Try again'; r.onclick = function () { x.hidden = true; r.hidden = true; first(); }; } }
+
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; var d = new Date(t); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  /* the one menu: Hevy */
+  function sheet() {
+    var old = $('pi-sheet'); if (old) old.remove();
+    var w = el('div'); w.id = 'pi-sheet'; var c = el('div', 'pi-card'); w.appendChild(c); w.onclick = function (e) { if (e.target === w) w.remove(); };
+    var tk = null; try { tk = JSON.parse(ls('sp:hevyo') || 'null'); } catch (e) {} var st = HevySync.state(), on = HevySync.key() === 'oauth';
+    c.appendChild(el('h2', null, 'Hevy connection'));
+    c.appendChild(el('p', 'pi-st', on ? (tk && tk.u ? 'Connected as ' + tk.u + '. ' : 'Connected. ') + (st.at ? 'Last read ' + ago(st.at) + '.' : '') : 'Not connected. Your last numbers stay until you clear this phone.'));
+    if (st.err && on) c.appendChild(el('p', 'pi-warn', st.err));
+    c.appendChild(el('p', 'pi-fine', 'Read-only: nothing is written to Hevy. Your workouts and your numbers stay on this phone. Keep logging in Hevy and new workouts are read when you open this.'));
+    if (on) {
+      var bw = el('div', 'pi-bw'), lab = el('label', 'pi-sw'), cb = el('input'); cb.type = 'checkbox'; cb.checked = bwOn(); cb.setAttribute('data-pi-bw', '1'); lab.appendChild(cb); lab.appendChild(el('span', null, 'Phases from my Hevy body weight')); bw.appendChild(lab);
+      var ph = ls(PH) === '1', kept = HevySync.bodyKept().length;
+      bw.appendChild(el('p', 'pi-fine', bwOn() ? (ph ? 'On. Reading the weight and date of your Hevy body measurements, kept on this phone.' : 'On, but there are not enough weigh-ins yet: phases need 3 or more a week in Hevy for 4 weeks. ' + (kept ? kept + ' found.' : 'None found.')) : 'Off. When on, Pace Index reads the weight and date of each body measurement in Hevy (nothing else is kept), keeps them on this phone and uses them only to find your phases. Turning it off clears them from this phone.'));
+      cb.onchange = function () { cb.disabled = true; if (cb.checked) { ls(BWOK, '1'); try { window.spEvt && spEvt('pi-bw-on'); } catch (x) {} readBody().then(function () { w.remove(); applyW(); scoreLocal(); }); } else { ls(BWOK, null); HevySync.bodyForget(); w.remove(); applyW(); scoreLocal(); } };
+      c.appendChild(bw);
+    }
+    if (on) { var s = el('button', 'pi-b pri', 'Read Hevy now'); s.setAttribute('data-pi-sync', '1'); s.onclick = function () { s.disabled = true; s.textContent = 'Reading Hevy...'; HevySync.sync({ force: true }).then(function (r) { return readBody().then(function () { return r; }); }).then(function (r) { var n = r && r.added ? r.added.length : 0; w.remove(); toast(n ? n + ' new sets from Hevy' : 'Hevy: up to date'); if (applyW() || n) scoreLocal(); }, function (e) { if (gone(e)) return ended(); s.disabled = false; s.textContent = 'Read Hevy now'; toast((e && e.message) || 'Hevy is not answering right now.'); }); }; c.appendChild(s); }
+    else { var g = el('button', 'pi-b pri', 'Connect with Hevy'); g.innerHTML = 'Connect with ' + window.PI_HEVY; g.setAttribute('aria-label', 'Connect with Hevy'); g.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px'; g.setAttribute('data-pi-connect', '1'); g.onclick = function () { HevySync.start(); }; c.appendChild(g); }
+    var d = el('button', 'pi-b warn', on ? 'Disconnect and clear this phone' : 'Clear this phone'); d.setAttribute('data-pi-clear', '1');
+    d.onclick = function () { if (d.getAttribute('data-sure')) return clearAll(); d.setAttribute('data-sure', '1'); d.textContent = 'Tap again to clear everything here'; note.hidden = false; };
+    c.appendChild(d); var note = el('p', 'pi-fine', 'This removes every workout and number from this phone. Nothing changes in Hevy, and connecting again brings it back.'); note.hidden = true; c.appendChild(note);
+    var f = el('p', 'pi-links'); f.innerHTML = '<a href="privacy.html">Privacy</a> &middot; <a href="start.html#how">How it\'s calculated</a> &middot; <a href="mailto:strengthpace@gmail.com">Feedback</a>'; c.appendChild(f);
+    var x = el('button', 'pi-b', 'Close'); x.onclick = function () { w.remove(); }; c.appendChild(x);
+    document.body.appendChild(w);
+  }
+
+  function boot() {
+    var b = window.HevySync && HevySync.back();
+    try { if (/^#import$/.test(location.hash)) history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (b && b.err) { try { sessionStorage.setItem('pi:err', b.err); } catch (e) {} return home(); }
+    if (b && b.ok) return first();
+    if (ST) return goHome();
+    var c = loadCal(); if (c) return showCal(c);
+    if (HevySync.key()) return first();   /* connected, nothing scored yet (the page was closed mid-way) */
+    home();
+  }
+
+  /* after the shell's own script has run: the header says what this is, and its one button opens the Hevy menu */
+  document.addEventListener('DOMContentLoaded', function () {
+    document.documentElement.classList.add('pi');
+    /* the engine wants a goal; nobody is asked. Phases, when on, come from the weight trend (above), not from this field */
+    var gm = document.querySelector('#goals [data-g=maintain]'); if (gm) gm.click();
+    /* Dec 21 (owner: "leave the Hevy logo in the connect button and remove it from the upper right"): the menu button is a settings gear; Hevy's logo is only on Connect */
+    var GEAR = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+    var a = $('b-acct'); if (a) { a.innerHTML = GEAR; a.setAttribute('aria-label', 'Hevy connection and settings'); a.onclick = sheet; a.setAttribute('data-pi-menu', '1'); }
+    var cn = $('cal-new'); if (cn) { cn.innerHTML = GEAR; cn.setAttribute('aria-label', 'Hevy connection and settings'); cn.onclick = sheet; cn.setAttribute('data-pi-menu', '1'); }
+    var cs = $('cal-start'); if (cs) { cs.textContent = 'Read Hevy now'; cs.onclick = function () { cs.disabled = true; HevySync.sync({ force: true }).then(function (r) { return readBody().then(function () { return r; }); }).then(function (r) { cs.disabled = false; var n = r && r.added ? r.added.length : 0; toast(n ? n + ' new sets from Hevy' : 'Hevy: up to date'); if (applyW() || n) scoreLocal(); }, function (e) { if (gone(e)) return ended(); cs.disabled = false; toast((e && e.message) || 'Hevy is not answering right now.'); }); }; }
+    try { var t0 = toast; toast = function (m, o) { return t0(COPY[m] || m, o); }; } catch (e) {}
+    try { var e0 = engineRun; engineRun = function (plan, wi) { var m = mixW(wi), l = m[m.length - 1]; if (l) { plan = Object.assign({}, plan, { weight_lb: l[1], weigh_date: l[0] }); } return e0(plan, m); }; } catch (e) {}
+  });
+  window.SPReader = { boot: boot, sheet: sheet, clearAll: clearAll, ended: ended, stretch: stretch, mixW: mixW };
+})();
