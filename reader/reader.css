@@ -61,3 +61,6 @@ html.pi #s-read #r-retry{margin-top:14px;width:100%}
 .pi-s.done .ic{display:none}.pi-s.done .ic-ok{display:block}
 @keyframes piPop{0%{transform:scale(.55)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.pi-spin,.pi-glow,.pi-s.run .pi-d:after{animation:none}.pi-arc{transition:none}}
+
+/* Dec 21 (owner: "two lifts changed suddenly ... I've given no one any directions ... eliminate that"): no setup-change review in Pace Index. Unanswered already means "same setup" in the engine, so every number is the same as before; Hevy sends no setup notes to answer it from. */
+#sn{display:none!important}

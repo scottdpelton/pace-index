@@ -64,10 +64,10 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
     var wk = S.fetched || r1 === 'done' || r2 === 'done' ? 'done' : 'run';
     var eng = r1 === 'done' ? 'done' : wk === 'done' ? 'run' : 'wait';
     var ex = r3 === 'done' ? 'done' : eng === 'done' ? 'run' : 'wait';
-    var fin = r3 === 'done' && p >= 100, idx = fin ? 'done' : ex === 'done' ? 'run' : 'wait';
+    var fin = r3 === 'done' && p >= 100 && !S.hold, idx = fin ? 'done' : ex === 'done' ? 'run' : 'wait';
     set('hevy', 'done'); set('wk', wk); set('eng', eng); set('ex', ex); set('idx', idx);
     /* the target the ring moves to: the Hevy pull fills the first 40%, then the shell's own bar */
-    var t = S.fetching ? 8 + 32 * (S.n / (S.n + 60)) : Math.max(p, wk === 'done' ? 42 : 0); if (fin) t = 100; S.tgt = Math.max(S.tgt, Math.min(100, t));
+    var t = S.fetching ? 8 + 32 * (S.n / (S.n + 60)) : Math.max(p, wk === 'done' ? 42 : 0); if (fin) t = 100; else if (S.hold) t = Math.min(t, 90); S.tgt = Math.max(S.tgt, Math.min(100, t));
     var m = /([\d,.]+)\s+sets/.exec(txt('r2'));
     if (m && r2 === 'done') { nEl.textContent = m[1]; uEl.textContent = 'sets read'; }
     else if (S.n) { nEl.textContent = fmt(S.n); uEl.textContent = S.fetching ? 'workouts from Hevy' : 'workouts read'; }
@@ -87,7 +87,7 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
   function reset(fetched) { S.fetching = false; S.fetched = !!fetched; S.n = 0; S.cur = 4; S.tgt = 4; render(); }
   window.PICer = {
     mount: mount,
-    begin: function () { mount(); S.own = true; reset(false); S.fetching = true; render(); tick(); },   /* reader.js: the Hevy pull is starting */
+    begin: function (hold) { mount(); S.own = true; S.hold = !!hold; reset(false); S.fetching = true; render(); tick(); },   /* reader.js: the Hevy pull is starting; hold: the engine scores after the read, on this same screen, so the ring does not finish at the read */
     count: function (n) { S.n = n || 0; render(); },
     fetched: function () { S.fetching = false; S.fetched = true; render(); }
   };
@@ -148,14 +148,22 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
      when the lifter removes Pace Index under Apps and AI plugins in Hevy (the token is refused and cannot be renewed). A network failure is not that. */
   function gone(e) { return !!(e && e.kind === 'key' && !HevySync.key()); }
   function ended() { try { sessionStorage.setItem('pi:err', 'Hevy says Pace Index is no longer connected, so your workouts and numbers were cleared from this phone. They are still in Hevy. Connect again to bring them back.'); } catch (e) {} clearAll(); }
+  /* Dec 21 (owner, incognito test: "after it finishes, it then prompts me to put in my weight, and then it goes back to the same old graphical interface
+     where it shows building your index in simple copy"): the starting point is asked first, right after Hevy says yes; then one ring runs through the pull
+     and the scoring, and the shell's own scoring screen (s-run) is never shown on the way. A returning lifter (a plan on this phone) is not asked again. */
+  var PRE = null, bodyP = null;   /* PRE: 'ask' while the starting point shows before the pull; 'go' while the pull and the scoring run under the ring */
   function first() {
-    if (window.PICer) PICer.begin(); show('s-read'); readReset(); var t = $('r2t'); if (t) t.textContent = 'Get your workouts from Hevy';
+    if (typeof ST !== 'undefined' && ST) { PRE = 'go'; return pull(); }
+    PRE = 'ask'; bodyP = readBody(); bodyP.then(prefill); var eb = document.querySelector('#s-plan .eyebrow'); if (eb && /last step/i.test(eb.textContent)) eb.textContent = 'First step'; show('s-plan');
+  }
+  function pull() {
+    if (window.PICer) PICer.begin(true); show('s-read'); readReset(); var t = $('r2t'); if (t) t.textContent = 'Get your workouts from Hevy';
     HevySync.sync({ force: true, progress: function (n) { if (t) t.textContent = 'Getting your workouts from Hevy (' + n + ')'; if (window.PICer) PICer.count(n); } }).then(function () { return BuildLocal.all(); }).then(function (rows) {
       if (!(rows || []).length) return none('No workouts found in your Hevy account yet. Log a few in Hevy, then open this again.');
-      if (window.PICer) PICer.fetched(); if (t) t.textContent = 'Read your Hevy workouts'; return readBody().then(function () { prefill(); applyW(); scoreLocal(); });
+      if (window.PICer) PICer.fetched(); if (t) t.textContent = 'Read your Hevy workouts'; var bp = bodyP || readBody(); bodyP = null; return bp.then(function () { prefill(); applyW(); scoreLocal(); });
     }, function (e) { none((e && e.message) || 'Hevy is not answering right now.'); });
   }
-  function none(msg) { var x = $('r-err'); if (x) { x.hidden = false; x.textContent = msg; } var r = $('r-retry'); if (r) { r.hidden = false; r.textContent = 'Try again'; r.onclick = function () { x.hidden = true; r.hidden = true; first(); }; } }
+  function none(msg) { var x = $('r-err'); if (x) { x.hidden = false; x.textContent = msg; } var r = $('r-retry'); if (r) { r.hidden = false; r.textContent = 'Try again'; r.onclick = function () { x.hidden = true; r.hidden = true; PRE = 'go'; pull(); }; } }
 
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; var d = new Date(t); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
   /* the one menu: Hevy */
@@ -206,6 +214,12 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
     var cn = $('cal-new'); if (cn) { cn.innerHTML = GEAR; cn.setAttribute('aria-label', 'Hevy connection and settings'); cn.onclick = sheet; cn.setAttribute('data-pi-menu', '1'); }
     var cs = $('cal-start'); if (cs) { cs.textContent = 'Read Hevy now'; cs.onclick = function () { cs.disabled = true; HevySync.sync({ force: true }).then(function (r) { return readBody().then(function () { return r; }); }).then(function (r) { cs.disabled = false; var n = r && r.added ? r.added.length : 0; toast(n ? n + ' new sets from Hevy' : 'Hevy: up to date'); if (applyW() || n) scoreLocal(); }, function (e) { if (gone(e)) return ended(); cs.disabled = false; toast((e && e.message) || 'Hevy is not answering right now.'); }); }; }
     try { var t0 = toast; toast = function (m, o) { return t0(COPY[m] || m, o); }; } catch (e) {}
+    /* the order above: Go on the starting point starts the pull; on the way, the shell's "s-plan" (asked already) scores at once and its "s-run" stays under the ring */
+    var gp = $('go-plan'), g0 = gp && gp.onclick; if (gp) gp.onclick = function () { if (PRE === 'ask') { if (!planOk()) return; PRE = 'go'; return pull(); } return g0 && g0.apply(this, arguments); };
+    try { var sh0 = show; show = function (id) {
+      if (PRE === 'go') { if (id === 's-plan') { setTimeout(function () { runBuild(); }, 0); return; } if (id === 's-run') return; if (id !== 's-read') PRE = null; }
+      return sh0.apply(this, arguments); }; } catch (e) {}
+    var re = $('run-err'); if (re) new MutationObserver(function () { if (PRE === 'go' && !re.hidden) { PRE = null; sh0('s-run'); } }).observe(re, { attributes: true, attributeFilter: ['hidden'] });
     try { var e0 = engineRun; engineRun = function (plan, wi) { var m = mixW(wi), l = m[m.length - 1]; if (l) { plan = Object.assign({}, plan, { weight_lb: l[1], weigh_date: l[0] }); } return e0(plan, m); }; } catch (e) {}
   });
   window.SPReader = { boot: boot, sheet: sheet, clearAll: clearAll, ended: ended, stretch: stretch, mixW: mixW };
