@@ -6,6 +6,9 @@ html:not(.pi-ph-on) .pi-ph,html.pi-ph-on .pi-np{display:none!important}
 /* Dec 21 (owner: one green phase for all time looked like a measurement): without measured phases the history line is neutral, not a phase
    colour, and one line says why. The dial and the numbers keep the data colour. */
 html:not(.pi-ph-on) #paceCard path[fill="none"]:not([data-pc-held]),html:not(.pi-ph-on) #strengthTime path[fill="none"]{stroke:#c9c6bf!important}
+/* the smaller scrub line under Strength by movement is the same history: same grey, line and dot (its training gaps keep their own grey) */
+html:not(.pi-ph-on) .sx-mvrail path[stroke="#3fae7a"]{stroke:#c9c6bf!important}
+html:not(.pi-ph-on) .sx-mvrail .th b{background:#c9c6bf!important;color:#c9c6bf!important}
 html:not(.pi-ph-on) #paceCard [data-mk2]{fill:#c9c6bf!important}
 html:not(.pi-ph-on) #paceCard [data-pc-pulse]{stroke:#c9c6bf!important}
 html:not(.pi-ph-on) #paceCard .pc-slot::after,html:not(.pi-ph-on) #strengthTime .sx-chart::after{content:"No phases: they need recent body weight in Hevy.";display:block;margin:8px 2px 0;font-size:12.5px;line-height:1.4;text-align:center;color:#a19e97}
