@@ -15,7 +15,7 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
   /* Connect with Hevy (OAuth, Dec 15): test mode only, switched on per phone by opening ./#hevy-test (Hevy allows 10 test accounts before review).
      Tokens { a: access, r: refresh (works once), e: expiry ms, u: username } live on this phone (sp:hevyo); /api/hevy-callback adds the client secret. */
-  var OK = 'sp:hevyo', ON = 'sp:hevyoauth', CID = '8e6f9bd6710699fb42fa6ae34e156a24', ST = 'sp:hevyst';
+  var OK = 'sp:hevyo', ON = 'sp:hevyoauth', CID = '627295a58b4d9f7223f91db4d24cfcb3', ST = 'sp:hevyst';
   function tok() { try { return JSON.parse(ls(OK) || 'null'); } catch (e) { return null; } }
   var OAUTH_ALL = true;   /* Dec 15 (owner: "Can't they just access it through the regular app?"): on for everyone; Hevy caps unreviewed apps at 10 connected accounts. Set false to go back to test phones only (./#hevy-test) */
   function oauthOn() { return OAUTH_ALL || ls(ON) === '1'; }

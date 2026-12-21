@@ -6,16 +6,16 @@ Connect Hevy to see whether you are actually getting stronger, and how fast. Pac
 
 It needs about four to six weeks of logged workouts for someone training three or four times a week (the arithmetic is under "How much data it needs"). With less, it stays locked instead of reading noise as progress.
 
-It is a reader, not a tracker. Logging stays in Hevy. Pace Index asks for one permission, `read-workout`, and keeps everything on the lifter's phone. It has no account, no backup and nothing to share.
+It is a reader, not a tracker. Logging stays in Hevy. Pace Index asks Hevy for read access to workouts and body measurements, reads body measurements only if the lifter turns on phases, and keeps everything on the lifter's phone. It has no account, no backup and nothing to share.
 
-Pace Index is independent. It is not made, sponsored or endorsed by Hevy. Its strength engine is shared with Strength Pace, a separate app by the same developer; Pace Index has none of that app's logging, food tracking or accounts, and does not link to it.
+Pace Index is independent. It is not made, sponsored or endorsed by Hevy.
 
 ## Try it (about a minute, no account)
 
 1. Open **https://paceindex.app** on a phone (on a computer it opens in a phone-sized view).
 2. Tap **Connect with Hevy** and allow access in Hevy. Your workouts come in.
 3. Enter body weight, age and sex (they set strength levels). The Index opens movement by movement.
-4. **Progress**: the Index and pace on the dial. Under it, Strength by movement: one shape of four cells, each sized by its movement's pace against the other three, so a cell grows as that movement pulls ahead and gives way as it falls behind (the slowest is marked). Replay walks the shape week by week; drag the line under it back to any week and the shape and the pace chart move together. Tap a cell: it says whether the change is inside normal noise and which lifts moved it.
+4. **Progress**: the Index and pace on the dial. Under it, Strength by movement: one shape of four cells, each sized by its movement's pace against the other three, so a cell grows as that movement gets stronger faster than the others and shrinks as it slows or gets weaker (the slowest is marked). Replay walks the shape week by week; drag the line under it back to any week and the shape and the pace chart move together. Tap a cell: it says whether the change is inside normal noise and which lifts moved it.
 5. **Lifts** for each lift's estimate and records. **Trophies** for milestones. "How it's calculated" sits at the bottom of Progress.
 6. Log a workout in Hevy and reopen Pace Index: it comes in on its own (checked on open, at most every 10 minutes) and the Index re-scores.
 7. To leave: the Hevy menu, **Disconnect and clear this phone**. Removing Pace Index inside Hevy also works: the next open clears the phone.

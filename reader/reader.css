@@ -20,3 +20,44 @@
 /* Hevy's logo on the Connect buttons; the header's menu button is a gear (Dec 21) */
 .hvl{display:block;height:15px;width:auto;flex:none}
 [data-pi-menu]{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding-left:10px;padding-right:10px}
+
+/* Dec 21 (owner): the reading screen "should be center of the screen, taking most of the screen, showing you that it's building and doing the work ... graphical ...
+   it should feel like an app, not like a report". The shell's eyebrow, heading, bar and step list stay in the page (the shell writes to them) but are hidden;
+   reader.js draws the ring and the five steps from them (PICer). */
+html.pi #s-read:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - 50px);text-align:center}
+html.pi #s-read>.eyebrow,html.pi #s-read>h1,html.pi #s-read>.bar,html.pi #s-read>.steps,html.pi #s-read>.priv,html.pi #s-read>.spacer{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap;margin:0!important;padding:0!important}
+html.pi #s-read .err{width:100%;margin-top:18px;text-align:left}
+html.pi #s-read #r-retry{margin-top:14px;width:100%}
+.pi-cer{width:min(90vw,400px);display:flex;flex-direction:column;align-items:center}
+.pi-ring{position:relative;width:min(76vw,320px);aspect-ratio:1/1}
+.pi-ring>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pi-trk{fill:none;stroke:#1d1e21;stroke-width:10}
+.pi-tk{stroke:#2a2b2e;stroke-width:2;stroke-linecap:round}
+.pi-arc{fill:none;stroke:url(#piG);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .3s;filter:drop-shadow(0 0 9px rgba(240,122,64,.5))}
+.pi-spin{transform-origin:100px 100px;animation:piSpin 1.4s linear infinite}
+.pi-spin circle{fill:none;stroke:rgba(240,122,64,.55);stroke-width:2.5;stroke-linecap:round}
+.pi-glow{fill:rgba(240,122,64,.07);animation:piBreath 2.4s ease-in-out infinite;transform-origin:100px 100px}
+@keyframes piSpin{to{transform:rotate(360deg)}}
+@keyframes piBreath{50%{transform:scale(1.06);fill:rgba(240,122,64,.12)}}
+.pi-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pi-n{font-size:clamp(46px,15vw,68px);font-weight:700;letter-spacing:-.035em;line-height:1;color:#f2f1ee;font-variant-numeric:tabular-nums}
+.pi-u{font-size:14px;color:#9a9a96;font-weight:600}
+.pi-big{display:none;width:84px;height:84px;border-radius:50%;background:#3fae7a;color:#0f1011;place-items:center;box-shadow:0 0 40px rgba(63,174,122,.45);animation:piPop .5s cubic-bezier(.3,1.6,.5,1)}
+.pi-big svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pi-cer.fin .pi-big{display:grid}.pi-cer.fin .pi-n,.pi-cer.fin .pi-u{display:none}
+.pi-cer.fin .pi-arc{stroke:#3fae7a;filter:drop-shadow(0 0 10px rgba(63,174,122,.5))}
+.pi-cer.fin .pi-spin,.pi-cer.bad .pi-spin,.pi-cer.fin .pi-glow,.pi-cer.bad .pi-glow{display:none}
+.pi-cer.bad .pi-arc{stroke:#e0566b;filter:none}
+.pi-t{margin:24px 0 0;font-size:25px;font-weight:700;letter-spacing:-.015em;line-height:1.15;color:#f2f1ee}
+.pi-c{margin-top:7px;min-height:21px;font-size:15px;color:#9a9a96}
+.pi-steps{display:flex;justify-content:center;gap:8px;margin-top:28px;width:100%}
+.pi-s{flex:1 1 0;max-width:70px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11.5px;font-weight:650;color:#5f6064;transition:color .3s}
+.pi-d{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#18191b;box-shadow:inset 0 0 0 1.5px #2a2b2e;color:#5f6064;transition:background .3s,box-shadow .3s,color .3s}
+.pi-d svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pi-d .ic-ok{display:none}
+.pi-s.run{color:#f2f1ee}.pi-s.run .pi-d{color:#f07a40;box-shadow:inset 0 0 0 1.5px rgba(240,122,64,.35)}
+.pi-s.run .pi-d:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:#f07a40;border-right-color:rgba(240,122,64,.35);animation:piSpin .9s linear infinite}
+.pi-s.done{color:#cfcfca}.pi-s.done .pi-d{background:#3fae7a;color:#0f1011;box-shadow:0 0 16px rgba(63,174,122,.35);animation:piPop .45s cubic-bezier(.3,1.6,.5,1)}
+.pi-s.done .ic{display:none}.pi-s.done .ic-ok{display:block}
+@keyframes piPop{0%{transform:scale(.55)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pi-spin,.pi-glow,.pi-s.run .pi-d:after{animation:none}.pi-arc{transition:none}}

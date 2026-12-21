@@ -4,7 +4,7 @@
                      tokens in the address fragment, which never reaches a server. Nothing is stored here: the tokens live on the phone.
    POST {refresh}    the phone's refresh token for a new pair (Hevy refresh tokens work once). Only this one Hevy call; not a general proxy.
    Hevy's docs: developers.hevy.com/authentication (read Dec 15). */
-export const CLIENT_ID = '8e6f9bd6710699fb42fa6ae34e156a24', TOKEN_URL = 'https://hevy.com/api/token';
+export const CLIENT_ID = '627295a58b4d9f7223f91db4d24cfcb3', TOKEN_URL = 'https://hevy.com/api/token';
 const H = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' };
 
 export async function swap(form, deps) {

@@ -4,6 +4,95 @@
    the only menu is Hevy (sync, disconnect, clear). There is no logger, no food log, no import and no sign-in in this build, and nothing links to one. */
 /* Hevy's logo (mark and wordmark), white on whatever it sits on; on the Connect buttons only (Dec 21). Hevy developer terms s.11: marks beyond naming Hevy need Hevy's written approval */
 window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="Hevy"><path fill="currentColor" d="M74 231C54 226 25 217 22 216C16 213 9 206 6 199L2 192L2 123C2 76 2 50 3 46C5 34 11 25 21 20C23 19 37 15 51 10C76 3 79 3 86 3C99 4 108 10 114 22L118 28L118 50C118 65 118 74 117 77C114 86 104 94 97 91C95 90 94 89 93 89C93 88 92 75 92 60C92 33 92 33 89 31C88 30 85 29 84 29C82 29 70 32 57 36C39 41 32 44 31 45C29 47 29 52 29 118L29 189L31 191C33 192 45 196 59 200C93 210 92 211 92 179C92 156 93 152 98 142C104 130 112 124 142 107C156 98 170 90 172 89C174 87 176 83 178 80C180 75 180 74 181 51C182 30 182 27 184 23C186 17 192 11 198 7C208 1 216 1 239 8C278 19 278 20 285 26C289 29 292 33 293 36L296 42L296 118L296 194L293 200C289 206 284 212 278 215C273 218 224 232 217 233C208 234 194 228 189 221C187 219 185 216 184 213C182 209 182 208 181 185C181 170 181 160 182 158C184 152 194 143 199 143C200 143 202 144 204 145L206 148L207 176C208 202 208 203 210 205C211 205 212 206 214 207C215 207 227 204 241 200C260 194 267 192 268 190C270 188 270 183 270 118L270 48L268 46C266 43 261 42 242 36C228 32 216 29 214 29C212 29 211 30 209 32C207 34 207 36 207 54C207 76 205 85 200 95C193 106 186 111 157 128C118 151 118 150 118 182C118 203 117 210 113 217C105 229 88 235 74 231ZM358 118L358 64L372 64L386 64L387 84L387 104L403 104L419 104L419 84L419 64L433 64L447 64L447 118L447 172L433 172L419 172L419 150L419 129L403 129L387 129L387 150L386 172L372 172L358 172L358 118ZM498 118L498 64L532 64L567 64L567 76L567 88L547 88L526 88L526 96L526 104L544 105L561 106L561 117L561 128L544 129L526 129L526 138L526 148L548 148L569 148L569 160L569 172L534 172L498 172L498 118ZM620 119C611 90 604 65 604 65C604 64 611 64 619 64L634 64L634 67C635 69 638 80 641 93C644 105 647 121 649 129C652 144 653 146 653 145C654 145 658 127 663 105C668 83 672 65 673 65C673 64 701 64 701 65C701 66 692 97 675 155L670 172L653 172L635 172L620 119ZM758 153L758 134L742 100C733 80 726 64 726 64C726 64 733 64 741 64L756 64L764 88C769 101 773 110 773 110C774 109 777 98 782 86L789 64L804 64C812 64 819 64 819 64C819 64 814 75 808 88C802 100 795 116 792 122L787 134L787 153L787 172L772 172L758 172L758 153Z"/></svg>';
+/* Dec 21 (owner): the reading screen, as a picture. "That graphic should be center of the screen, taking most of the screen, showing you that it's building and doing
+   the work ... make it graphical ... it should feel like an app, not like a report." PICer draws one ring and five steps (Hevy, Workouts, Engine, Exercises, Index) in
+   the middle of #s-read. It only reads what the shell already writes there (#bar's width, the classes and text of #r1 #r2 #r3, #r-err), so the shell is unchanged;
+   reader.js tells it when the Hevy pull starts, counts and ends. The ring creeps between the shell's milestones so it never sits still while work runs. */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', R = 84, CIRC = 2 * Math.PI * R;
+  var ICON = {
+    hevy: '<path d="M10 13.5a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10.5a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+    wk: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+    eng: '<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+    ex: '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M3.5 6.5l1.3 1.3 2.2-2.6M3.5 12l1.3 1.3 2.2-2.6M3.5 17.5l1.3 1.3 2.2-2.6"/>',
+    idx: '<path d="M4 16.5a8 8 0 1 1 16 0"/><path d="M12 16.5l4.2-5"/><circle cx="12" cy="16.5" r="1.2"/>'
+  };
+  var OK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  var STEPS = [['hevy', 'Hevy'], ['wk', 'Workouts'], ['eng', 'Engine'], ['ex', 'Exercises'], ['idx', 'Index']];
+  var CAP = { wk: 'Getting your workouts from Hevy', eng: 'Starting the engine on your phone', ex: 'Recognizing your exercises', idx: 'Scoring your Index' };
+  var S = { fetching: false, fetched: true, n: 0, cur: 0, tgt: 0, own: false }, root = null, arc, nEl, uEl, cEl, tEl, chip = {}, timer = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { try { return Number(n).toLocaleString(); } catch (e) { return String(n); } };
+  function st(id) { var e = $(id); return !e ? '' : /\bdone\b/.test(e.className) ? 'done' : /\brun\b/.test(e.className) ? 'run' : 'wait'; }
+  function txt(id) { var e = $(id), s = e && e.querySelector('span'); return s ? s.textContent : ''; }
+  function barPct() { var b = $('bar'); var p = b ? parseFloat(b.style.width) : 0; return isFinite(p) ? p : 0; }
+  function svg(tag, at) { var e = document.createElementNS(NS, tag); Object.keys(at || {}).forEach(function (k) { e.setAttribute(k, at[k]); }); return e; }
+  function mount() {
+    var s = $('s-read'); if (!s || root) return;
+    root = document.createElement('div'); root.className = 'pi-cer'; root.setAttribute('aria-live', 'polite'); root.setAttribute('data-pi-cer', '1');
+    var ring = document.createElement('div'); ring.className = 'pi-ring';
+    var g = svg('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true' });
+    var defs = svg('defs'), lg = svg('linearGradient', { id: 'piG', x1: '0', y1: '0', x2: '1', y2: '1' });
+    lg.appendChild(svg('stop', { offset: '0', 'stop-color': '#ffb27a' })); lg.appendChild(svg('stop', { offset: '1', 'stop-color': '#f07a40' })); defs.appendChild(lg); g.appendChild(defs);
+    g.appendChild(svg('circle', { class: 'pi-glow', cx: 100, cy: 100, r: 70 }));
+    for (var i = 0; i < 60; i++) { var a = i * 6 * Math.PI / 180, r0 = i % 5 ? 98 : 96; g.appendChild(svg('line', { class: 'pi-tk', x1: 100 + r0 * Math.sin(a), y1: 100 - r0 * Math.cos(a), x2: 100 + 100 * Math.sin(a), y2: 100 - 100 * Math.cos(a), opacity: i % 5 ? .5 : 1 })); }
+    g.appendChild(svg('circle', { class: 'pi-trk', cx: 100, cy: 100, r: R }));
+    var sp = svg('g', { class: 'pi-spin' }); sp.appendChild(svg('circle', { cx: 100, cy: 100, r: R - 12, 'stroke-dasharray': '18 ' + (2 * Math.PI * (R - 12)) })); g.appendChild(sp);
+    arc = svg('circle', { class: 'pi-arc', cx: 100, cy: 100, r: R, transform: 'rotate(-90 100 100)', 'stroke-dasharray': CIRC, 'stroke-dashoffset': CIRC }); g.appendChild(arc);
+    ring.appendChild(g);
+    var mid = document.createElement('div'); mid.className = 'pi-mid';
+    nEl = document.createElement('div'); nEl.className = 'pi-n'; uEl = document.createElement('div'); uEl.className = 'pi-u';
+    var big = document.createElement('div'); big.className = 'pi-big'; big.innerHTML = '<svg viewBox="0 0 24 24">' + OK + '</svg>';
+    mid.appendChild(nEl); mid.appendChild(uEl); mid.appendChild(big); ring.appendChild(mid); root.appendChild(ring);
+    tEl = document.createElement('h2'); tEl.className = 'pi-t'; root.appendChild(tEl);
+    cEl = document.createElement('div'); cEl.className = 'pi-c'; root.appendChild(cEl);
+    var row = document.createElement('div'); row.className = 'pi-steps';
+    STEPS.forEach(function (p) { var c = document.createElement('div'); c.className = 'pi-s'; c.setAttribute('data-pi-step', p[0]);
+      c.innerHTML = '<div class="pi-d"><svg class="ic" viewBox="0 0 24 24">' + ICON[p[0]] + '</svg><svg class="ic-ok" viewBox="0 0 24 24">' + OK + '</svg></div><span>' + p[1] + '</span>';
+      chip[p[0]] = c; row.appendChild(c); });
+    root.appendChild(row);
+    s.insertBefore(root, s.firstChild);
+    var mo = new MutationObserver(render);
+    ['r1', 'r2', 'r3', 'bar', 'r-err'].forEach(function (id) { var e = $(id); if (e) mo.observe(e, { attributes: true, childList: true, subtree: true, characterData: true }); });
+    new MutationObserver(function () { if (!s.hidden) { if (!S.own) reset(true); S.own = false; tick(); } else stop(); }).observe(s, { attributes: true, attributeFilter: ['hidden'] });
+    reset(true); if (!s.hidden) tick();
+  }
+  function set(k, v) { var c = chip[k]; if (!c) return; var was = c.getAttribute('data-st'); if (was === v) return; c.setAttribute('data-st', v); c.className = 'pi-s' + (v === 'wait' ? '' : ' ' + v); }
+  function render() {
+    if (!root) return;
+    var r1 = st('r1'), r2 = st('r2'), r3 = st('r3'), p = barPct(), bad = !!($('r-err') && !$('r-err').hidden);
+    var wk = S.fetched || r1 === 'done' || r2 === 'done' ? 'done' : 'run';
+    var eng = r1 === 'done' ? 'done' : wk === 'done' ? 'run' : 'wait';
+    var ex = r3 === 'done' ? 'done' : eng === 'done' ? 'run' : 'wait';
+    var fin = r3 === 'done' && p >= 100, idx = fin ? 'done' : ex === 'done' ? 'run' : 'wait';
+    set('hevy', 'done'); set('wk', wk); set('eng', eng); set('ex', ex); set('idx', idx);
+    /* the target the ring moves to: the Hevy pull fills the first 40%, then the shell's own bar */
+    var t = S.fetching ? 8 + 32 * (S.n / (S.n + 60)) : Math.max(p, wk === 'done' ? 42 : 0); if (fin) t = 100; S.tgt = Math.max(S.tgt, Math.min(100, t));
+    var m = /([\d,.]+)\s+sets/.exec(txt('r2'));
+    if (m && r2 === 'done') { nEl.textContent = m[1]; uEl.textContent = 'sets read'; }
+    else if (S.n) { nEl.textContent = fmt(S.n); uEl.textContent = S.fetching ? 'workouts from Hevy' : 'workouts read'; }
+    else { nEl.textContent = Math.round(S.cur) + '%'; uEl.textContent = 'working'; }
+    root.classList.toggle('fin', fin && !bad); root.classList.toggle('bad', bad);
+    tEl.textContent = bad ? 'That didn\u2019t work.' : fin ? 'Your Index is ready' : 'Building your Index';
+    var run = ['wk', 'eng', 'ex', 'idx'].filter(function (k) { return chip[k].getAttribute('data-st') === 'run'; })[0];
+    cEl.textContent = bad ? '' : fin ? '' : (run ? CAP[run] : '') + (run === 'wk' && S.n ? ' (' + fmt(S.n) + ')' : '');
+    draw();
+  }
+  function draw() { if (arc) arc.setAttribute('stroke-dashoffset', String(CIRC * (1 - Math.max(.02, Math.min(1, S.cur / 100))))); if (nEl && /%$/.test(nEl.textContent)) nEl.textContent = Math.round(S.cur) + '%'; }
+  function tick() { stop(); timer = setInterval(function () {
+    var cap = S.tgt >= 100 ? 100 : Math.min(97, S.tgt + 9);   /* creep a little past the last milestone while work runs, never to the end */
+    S.cur = S.tgt >= 100 ? 100 : S.cur < S.tgt ? S.tgt : S.cur + (cap - S.cur) * 0.035; draw();
+    if (S.cur >= 100 || ($('r-err') && !$('r-err').hidden)) stop(); }, 250); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function reset(fetched) { S.fetching = false; S.fetched = !!fetched; S.n = 0; S.cur = 4; S.tgt = 4; render(); }
+  window.PICer = {
+    mount: mount,
+    begin: function () { mount(); S.own = true; reset(false); S.fetching = true; render(); tick(); },   /* reader.js: the Hevy pull is starting */
+    count: function (n) { S.n = n || 0; render(); },
+    fetched: function () { S.fetching = false; S.fetched = true; render(); }
+  };
+  document.addEventListener('DOMContentLoaded', mount);
+})();
 (function () {
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
   var back = /^#hevy-oauth/.test(location.hash || '');
@@ -60,10 +149,10 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
   function gone(e) { return !!(e && e.kind === 'key' && !HevySync.key()); }
   function ended() { try { sessionStorage.setItem('pi:err', 'Hevy says Pace Index is no longer connected, so your workouts and numbers were cleared from this phone. They are still in Hevy. Connect again to bring them back.'); } catch (e) {} clearAll(); }
   function first() {
-    show('s-read'); readReset(); var t = $('r2t'); if (t) t.textContent = 'Get your workouts from Hevy';
-    HevySync.sync({ force: true, progress: function (n) { if (t) t.textContent = 'Getting your workouts from Hevy (' + n + ')'; } }).then(function () { return BuildLocal.all(); }).then(function (rows) {
+    if (window.PICer) PICer.begin(); show('s-read'); readReset(); var t = $('r2t'); if (t) t.textContent = 'Get your workouts from Hevy';
+    HevySync.sync({ force: true, progress: function (n) { if (t) t.textContent = 'Getting your workouts from Hevy (' + n + ')'; if (window.PICer) PICer.count(n); } }).then(function () { return BuildLocal.all(); }).then(function (rows) {
       if (!(rows || []).length) return none('No workouts found in your Hevy account yet. Log a few in Hevy, then open this again.');
-      if (t) t.textContent = 'Read your Hevy workouts'; return readBody().then(function () { prefill(); applyW(); scoreLocal(); });
+      if (window.PICer) PICer.fetched(); if (t) t.textContent = 'Read your Hevy workouts'; return readBody().then(function () { prefill(); applyW(); scoreLocal(); });
     }, function (e) { none((e && e.message) || 'Hevy is not answering right now.'); });
   }
   function none(msg) { var x = $('r-err'); if (x) { x.hidden = false; x.textContent = msg; } var r = $('r-retry'); if (r) { r.hidden = false; r.textContent = 'Try again'; r.onclick = function () { x.hidden = true; r.hidden = true; first(); }; } }
