@@ -2,7 +2,7 @@
 
 **Hevy Labs entry, category: Best Insight.** Live at **https://paceindex.app**.
 
-Connect Hevy to see whether you are actually getting stronger, and how fast. Pace Index reads a lifter's sets and answers what a log cannot answer on its own: **is the training working, how fast, and which movement is holding it back?**
+Hevy tells you what to lift. Pace Index tells you if it's working: connect Hevy to see how strong you are getting, and how fast. Pace Index reads a lifter's sets and answers what a log cannot answer on its own: **is the training working, how fast, and which movement is holding it back?**
 
 It needs about four to six weeks of logged workouts for someone training three or four times a week (the arithmetic is under "How much data it needs"). With less, it stays locked instead of reading noise as progress.
 
