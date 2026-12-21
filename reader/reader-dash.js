@@ -2,6 +2,9 @@
    (reader.js sets sp:piph). Read before the dashboard's own scripts, so its phase views, names and words follow it; a change reloads the page. */
 (function () {
   var on = false; try { on = localStorage.getItem('sp:piph') === '1'; } catch (e) {}
+  /* Dec 21 (owner: "two animations for unlocking that might be confusing and unnecessary"): the ring on the reading screen is the one moment. The app's own
+     7-second unlock (unlock.js) looks for this flag further down the page, finds none and does not play. */
+  try { localStorage.removeItem('sp:unlock:play'); localStorage.removeItem('sp:unlock:last'); } catch (e) {}
   window.PI_PH = on; if (on) document.documentElement.classList.add('pi-ph-on');
   window.addEventListener('storage', function (e) { if (e.key === 'sp:piph' || e.key === null) { var n = false; try { n = localStorage.getItem('sp:piph') === '1'; } catch (x) {} if (n !== on) location.reload(); } });
 })();

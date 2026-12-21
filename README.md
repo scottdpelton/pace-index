@@ -13,8 +13,8 @@ Pace Index is independent. It is not made, sponsored or endorsed by Hevy.
 ## Try it (about a minute, no account)
 
 1. Open **https://paceindex.app** on a phone (on a computer it opens in a phone-sized view).
-2. Tap **Connect with Hevy** and allow access in Hevy. Your workouts come in.
-3. Enter body weight, age and sex (they set strength levels). The Index opens movement by movement.
+2. Tap **Connect with Hevy** and allow access in Hevy.
+3. Enter body weight, age and sex (they set strength levels). Your workouts come in and are scored under one ring, then the Index opens.
 4. **Progress**: the Index and pace on the dial. Under it, Strength by movement: one shape of four cells, each sized by its movement's pace against the other three, so a cell grows as that movement gets stronger faster than the others and shrinks as it slows or gets weaker (the slowest is marked). Replay walks the shape week by week; drag the line under it back to any week and the shape and the pace chart move together. Tap a cell: it says whether the change is inside normal noise and which lifts moved it.
 5. **Lifts** for each lift's estimate and records. **Trophies** for milestones. "How it's calculated" sits at the bottom of Progress.
 6. Log a workout in Hevy and reopen Pace Index: it comes in on its own (checked on open, at most every 10 minutes) and the Index re-scores.
@@ -61,7 +61,7 @@ The short version: a strength trend is a slope through noisy points. Too few poi
 
 ## Phases (optional): what body weight can and can't tell
 
-Off unless the lifter ticks the box before connecting or turns on the switch in the Hevy menu. Then Pace Index reads the date and weight of each Hevy body measurement, keeps only those two values on the phone, and lets the engine find phases from the weight trend. Phases are marked on the graphs and sessions. The gauge ranks pace against the same phase only once that phase has 3 independent six-week windows in the last 12 months (each at least two thirds in that phase); until then it ranks against all of the lifter's past, as it does with phases off.
+Off unless the lifter ticks the box before connecting or turns on the switch in the Hevy menu. Then Pace Index reads the date and weight of each Hevy body measurement, keeps only those two values on the phone, and lets the engine find phases from the weight trend. Without enough recent weigh-ins the history line stays neutral, and the Hevy menu says how many weigh-ins Hevy has, their dates and why phases are off. Phases are marked on the graphs and sessions. The gauge ranks pace against the same phase only once that phase has 3 independent six-week windows in the last 12 months (each at least two thirds in that phase); until then it ranks against all of the lifter's past, as it does with phases off.
 
 | | Rule | Where it lives |
 |---|---|---|

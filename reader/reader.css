@@ -64,3 +64,6 @@ html.pi #s-read #r-retry{margin-top:14px;width:100%}
 
 /* Dec 21 (owner: "two lifts changed suddenly ... I've given no one any directions ... eliminate that"): no setup-change review in Pace Index. Unanswered already means "same setup" in the engine, so every number is the same as before; Hevy sends no setup notes to answer it from. */
 #sn{display:none!important}
+/* the ring's last half second, over the Index as it opens (reader.js PICer.finish) */
+.pi-fin{position:fixed;inset:0;z-index:90;background:#0f1011;text-align:center;transition:opacity .28s ease-out}.pi-fin.out{opacity:0;pointer-events:none}
+.pi-fin .pi-arc{transition:stroke-dashoffset .4s cubic-bezier(.3,.7,.2,1)}

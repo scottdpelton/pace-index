@@ -128,9 +128,13 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .ph .sep{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
 .ph text{fill:var(--muted);font-size:11px;text-anchor:middle}
 .opt-t{color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-left:6px}
-.optin{display:flex;gap:10px;align-items:flex-start;margin:14px 2px 0;font-size:14px;line-height:1.45;color:var(--muted);cursor:pointer}
-.optin input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--jade)}
-.optin b{color:var(--fg);font-weight:650}
+/* Dec 21 (owner: the box looked muted; make it amber, shorter, the limits first): phases only work inside these limits, so they lead */
+.optin{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:12px 14px;border:1px solid rgba(224,161,74,.6);border-radius:14px;background:rgba(224,161,74,.08);font-size:14px;line-height:1.45;color:var(--fg);cursor:pointer}
+.optin:has(input:checked){border-color:var(--jade);background:rgba(63,174,122,.08)}
+.optin input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#e0a14a}
+.optin:has(input:checked) input{accent-color:var(--jade)}
+.optin b{display:block;color:#e0a14a;font-weight:700;font-size:15px;margin-bottom:2px}
+.optin small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .why{margin-top:22px}
 .why dl{margin:0;padding:0 16px 14px}
 .why dt{font-weight:650;font-size:14px;margin-top:10px}
@@ -196,7 +200,7 @@ footer a{color:var(--muted)}
   </div>
   <p class="cap">Strength, pace and movement numbers: one lifter's example.</p>
   <a class="cta" href="#" id="go" style="margin-top:22px" data-hevy-go data-hevy-go-page aria-label="Connect with Hevy">Connect with <svg class="hvl" viewBox="0 0 820 235" aria-hidden="true"><path fill="currentColor" d="M74 231C54 226 25 217 22 216C16 213 9 206 6 199L2 192L2 123C2 76 2 50 3 46C5 34 11 25 21 20C23 19 37 15 51 10C76 3 79 3 86 3C99 4 108 10 114 22L118 28L118 50C118 65 118 74 117 77C114 86 104 94 97 91C95 90 94 89 93 89C93 88 92 75 92 60C92 33 92 33 89 31C88 30 85 29 84 29C82 29 70 32 57 36C39 41 32 44 31 45C29 47 29 52 29 118L29 189L31 191C33 192 45 196 59 200C93 210 92 211 92 179C92 156 93 152 98 142C104 130 112 124 142 107C156 98 170 90 172 89C174 87 176 83 178 80C180 75 180 74 181 51C182 30 182 27 184 23C186 17 192 11 198 7C208 1 216 1 239 8C278 19 278 20 285 26C289 29 292 33 293 36L296 42L296 118L296 194L293 200C289 206 284 212 278 215C273 218 224 232 217 233C208 234 194 228 189 221C187 219 185 216 184 213C182 209 182 208 181 185C181 170 181 160 182 158C184 152 194 143 199 143C200 143 202 144 204 145L206 148L207 176C208 202 208 203 210 205C211 205 212 206 214 207C215 207 227 204 241 200C260 194 267 192 268 190C270 188 270 183 270 118L270 48L268 46C266 43 261 42 242 36C228 32 216 29 214 29C212 29 211 30 209 32C207 34 207 36 207 54C207 76 205 85 200 95C193 106 186 111 157 128C118 151 118 150 118 182C118 203 117 210 113 217C105 229 88 235 74 231ZM358 118L358 64L372 64L386 64L387 84L387 104L403 104L419 104L419 84L419 64L433 64L447 64L447 118L447 172L433 172L419 172L419 150L419 129L403 129L387 129L387 150L386 172L372 172L358 172L358 118ZM498 118L498 64L532 64L567 64L567 76L567 88L547 88L526 88L526 96L526 104L544 105L561 106L561 117L561 128L544 129L526 129L526 138L526 148L548 148L569 148L569 160L569 172L534 172L498 172L498 118ZM620 119C611 90 604 65 604 65C604 64 611 64 619 64L634 64L634 67C635 69 638 80 641 93C644 105 647 121 649 129C652 144 653 146 653 145C654 145 658 127 663 105C668 83 672 65 673 65C673 64 701 64 701 65C701 66 692 97 675 155L670 172L653 172L635 172L620 119ZM758 153L758 134L742 100C733 80 726 64 726 64C726 64 733 64 741 64L756 64L764 88C769 101 773 110 773 110C774 109 777 98 782 86L789 64L804 64C812 64 819 64 819 64C819 64 814 75 808 88C802 100 795 116 792 122L787 134L787 153L787 172L772 172L758 172L758 153Z"/></svg></a>
-  <label class="optin"><input type="checkbox" id="bwopt" data-hevy-bw><span><b>Also find my phases from body weight.</b> Off unless you tick it. Reads the weight and date of each body measurement you log in Hevy. Needs 3 or more a week for 4 weeks.</span></label>
+  <label class="optin"><input type="checkbox" id="bwopt" data-hevy-bw><span><b>Phases need recent Hevy weigh-ins</b>3 or more a week for 4 weeks, the latest within 10 days. Tick to find your cut, maintenance and bulk.<small>Off unless you tick it. Reads only the weight and date.</small></span></label>
   <p class="err" id="err" hidden></p>
   <p class="fine">Reads your workouts, and body weight only if you tick the box. They stay on this phone. <button type="button" class="info" id="infob" aria-expanded="false" aria-controls="finebox" aria-label="What Pace Index reads, where it goes, and how much it needs">i</button></p>
   <div class="finebox" id="finebox" hidden>

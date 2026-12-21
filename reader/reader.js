@@ -89,7 +89,19 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
     mount: mount,
     begin: function (hold) { mount(); S.own = true; S.hold = !!hold; reset(false); S.fetching = true; render(); tick(); },   /* reader.js: the Hevy pull is starting; hold: the engine scores after the read, on this same screen, so the ring does not finish at the read */
     count: function (n) { S.n = n || 0; render(); },
-    fetched: function () { S.fetching = false; S.fetched = true; render(); }
+    fetched: function () { S.fetching = false; S.fetched = true; render(); },
+    /* Dec 21 (owner: one animation; the ring is the opening moment, so it closes): a picture of the ring stays on top while the Index opens under it, completes,
+       says ready and fades, under a second. The Index never waits for it: it is already drawing. Nothing with reduced motion. */
+    finish: function () {
+      var s = $('s-read'); if (!root || !s || s.hidden || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var q = root.getBoundingClientRect(), o = document.createElement('div'), c = root.cloneNode(true); if (!q.width) return;
+      o.className = 'pi-fin'; o.setAttribute('aria-hidden', 'true'); c.removeAttribute('data-pi-cer'); c.removeAttribute('aria-live');
+      c.style.cssText = 'position:absolute;left:' + q.left + 'px;top:' + q.top + 'px;width:' + q.width + 'px'; o.appendChild(c); document.body.appendChild(o);
+      c.getBoundingClientRect();   /* the ring as it was, then the change, so it moves */
+      c.classList.add('fin'); c.querySelector('.pi-arc').setAttribute('stroke-dashoffset', '0'); c.querySelector('.pi-t').textContent = 'Your Index is ready'; c.querySelector('.pi-c').textContent = '\u00a0';
+      [].forEach.call(c.querySelectorAll('.pi-s'), function (x) { x.className = 'pi-s done'; });
+      setTimeout(function () { o.classList.add('out'); }, 650); setTimeout(function () { o.remove(); }, 950);
+    }
   };
   document.addEventListener('DOMContentLoaded', mount);
 })();
@@ -121,6 +133,17 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
     for (var i = w.length - 2; i >= 0; i--) { if (dn(out[0][0]) - dn(w[i][0]) > 8) break; out.unshift(w[i]); }
     var span = dn(out[out.length - 1][0]) - dn(out[0][0]);
     return span >= 28 && out.length >= 3 * span / 7 ? out : null;
+  }
+  /* Dec 21 (owner: his phases stayed off and he could not tell why): the Hevy menu says what Hevy gave and why phases are on or off. Count and dates only, no weights. */
+  function bwWhy() {
+    var w = HevySync.bodyKept().filter(function (x) { return x && /^\d{4}-\d\d-\d\d$/.test(x[0]); }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    if (!w.length) return 'Body weight from Hevy: none found. Phases off: log weigh-ins in Hevy, 3 or more a week.';
+    var fd = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }); }, t = new Date();
+    var age = dn(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')) - dn(w[w.length - 1][0]);
+    var head = 'Body weight from Hevy: ' + w.length + ' weigh-in' + (w.length === 1 ? '' : 's') + ', ' + (w.length === 1 ? fd(w[0][0]) : fd(w[0][0]) + ' to ' + fd(w[w.length - 1][0])) + '. ';
+    if (stretch(w)) return head + 'Phases on.';
+    if (age > 10) return head + 'Phases off: the latest is ' + age + ' days old, and phases need one in the last 10 days.';
+    return head + 'Phases off: they need 3 or more a week for 4 weeks, with no gap over 8 days.';
   }
   /* the weigh-ins the engine gets: the trusted stretch, or the latest single weight (no phases) */
   function mixW(wi) {
@@ -163,6 +186,8 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
       if (window.PICer) PICer.fetched(); if (t) t.textContent = 'Read your Hevy workouts'; var bp = bodyP || readBody(); bodyP = null; return bp.then(function () { prefill(); applyW(); scoreLocal(); });
     }, function (e) { none((e && e.message) || 'Hevy is not answering right now.'); });
   }
+  /* the locked screen's read found something new: score it under the same ring, so opening later looks like opening on the first day */
+  function ringScore() { PRE = 'go'; if (window.PICer) { PICer.begin(true); PICer.fetched(); } show('s-read'); scoreLocal(); }
   function none(msg) { var x = $('r-err'); if (x) { x.hidden = false; x.textContent = msg; } var r = $('r-retry'); if (r) { r.hidden = false; r.textContent = 'Try again'; r.onclick = function () { x.hidden = true; r.hidden = true; PRE = 'go'; pull(); }; } }
 
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; var d = new Date(t); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
@@ -177,8 +202,9 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
     c.appendChild(el('p', 'pi-fine', 'Read-only: nothing is written to Hevy. Your workouts and your numbers stay on this phone. Keep logging in Hevy and new workouts are read when you open this.'));
     if (on) {
       var bw = el('div', 'pi-bw'), lab = el('label', 'pi-sw'), cb = el('input'); cb.type = 'checkbox'; cb.checked = bwOn(); cb.setAttribute('data-pi-bw', '1'); lab.appendChild(cb); lab.appendChild(el('span', null, 'Phases from my Hevy body weight')); bw.appendChild(lab);
-      var ph = ls(PH) === '1', kept = HevySync.bodyKept().length;
-      bw.appendChild(el('p', 'pi-fine', bwOn() ? (ph ? 'On. Reading the weight and date of your Hevy body measurements, kept on this phone.' : 'On, but there are not enough weigh-ins yet: phases need 3 or more a week in Hevy for 4 weeks. ' + (kept ? kept + ' found.' : 'None found.')) : 'Off. When on, Pace Index reads the weight and date of each body measurement in Hevy (nothing else is kept), keeps them on this phone and uses them only to find your phases. Turning it off clears them from this phone.'));
+      var ph = ls(PH) === '1';
+      if (bwOn()) bw.appendChild(el('p', ph ? 'pi-fine' : 'pi-warn', bwWhy())).setAttribute('data-pi-bwst', '1');
+      bw.appendChild(el('p', 'pi-fine', bwOn() ? 'Reads only the weight and date of your Hevy body measurements, kept on this phone.' : 'Off. When on, Pace Index reads the weight and date of each body measurement in Hevy (nothing else is kept), keeps them on this phone and uses them only to find your phases. Turning it off clears them from this phone.'));
       cb.onchange = function () { cb.disabled = true; if (cb.checked) { ls(BWOK, '1'); try { window.spEvt && spEvt('pi-bw-on'); } catch (x) {} readBody().then(function () { w.remove(); applyW(); scoreLocal(); }); } else { ls(BWOK, null); HevySync.bodyForget(); w.remove(); applyW(); scoreLocal(); } };
       c.appendChild(bw);
     }
@@ -212,12 +238,12 @@ window.PI_HEVY = '<svg class="hvl" viewBox="0 0 820 235" role="img" aria-label="
     var GEAR = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
     var a = $('b-acct'); if (a) { a.innerHTML = GEAR; a.setAttribute('aria-label', 'Hevy connection and settings'); a.onclick = sheet; a.setAttribute('data-pi-menu', '1'); }
     var cn = $('cal-new'); if (cn) { cn.innerHTML = GEAR; cn.setAttribute('aria-label', 'Hevy connection and settings'); cn.onclick = sheet; cn.setAttribute('data-pi-menu', '1'); }
-    var cs = $('cal-start'); if (cs) { cs.textContent = 'Read Hevy now'; cs.onclick = function () { cs.disabled = true; HevySync.sync({ force: true }).then(function (r) { return readBody().then(function () { return r; }); }).then(function (r) { cs.disabled = false; var n = r && r.added ? r.added.length : 0; toast(n ? n + ' new sets from Hevy' : 'Hevy: up to date'); if (applyW() || n) scoreLocal(); }, function (e) { if (gone(e)) return ended(); cs.disabled = false; toast((e && e.message) || 'Hevy is not answering right now.'); }); }; }
+    var cs = $('cal-start'); if (cs) { cs.textContent = 'Read Hevy now'; cs.onclick = function () { cs.disabled = true; HevySync.sync({ force: true }).then(function (r) { return readBody().then(function () { return r; }); }).then(function (r) { cs.disabled = false; var n = r && r.added ? r.added.length : 0; toast(n ? n + ' new sets from Hevy' : 'Hevy: up to date'); if (applyW() || n) ringScore(); }, function (e) { if (gone(e)) return ended(); cs.disabled = false; toast((e && e.message) || 'Hevy is not answering right now.'); }); }; }
     try { var t0 = toast; toast = function (m, o) { return t0(COPY[m] || m, o); }; } catch (e) {}
     /* the order above: Go on the starting point starts the pull; on the way, the shell's "s-plan" (asked already) scores at once and its "s-run" stays under the ring */
     var gp = $('go-plan'), g0 = gp && gp.onclick; if (gp) gp.onclick = function () { if (PRE === 'ask') { if (!planOk()) return; PRE = 'go'; return pull(); } return g0 && g0.apply(this, arguments); };
     try { var sh0 = show; show = function (id) {
-      if (PRE === 'go') { if (id === 's-plan') { setTimeout(function () { runBuild(); }, 0); return; } if (id === 's-run') return; if (id !== 's-read') PRE = null; }
+      if (PRE === 'go') { if (id === 's-plan') { setTimeout(function () { runBuild(); }, 0); return; } if (id === 's-run') return; if (id === 's-res' && window.PICer) PICer.finish(); if (id !== 's-read') PRE = null; }
       return sh0.apply(this, arguments); }; } catch (e) {}
     var re = $('run-err'); if (re) new MutationObserver(function () { if (PRE === 'go' && !re.hidden) { PRE = null; sh0('s-run'); } }).observe(re, { attributes: true, attributeFilter: ['hidden'] });
     try { var e0 = engineRun; engineRun = function (plan, wi) { var m = mixW(wi), l = m[m.length - 1]; if (l) { plan = Object.assign({}, plan, { weight_lb: l[1], weigh_date: l[0] }); } return e0(plan, m); }; } catch (e) {}
